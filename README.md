@@ -18,3 +18,6 @@ Trợ lý AI cho người live thật (không phải live AI tự động): kị
 - Máy tính: mở trang → Bàn điều khiển → gõ mật khẩu chủ → Tạo phòng mới. Ghi lại mã phòng 6 số và khoá điều khiển.
 - Điện thoại người live: mở trang, gõ mã phòng → Mở nhắc chữ (hoặc mở thẳng `https://<tên>.pages.dev/?p=<mã phòng>`).
 - Người có mã phòng chỉ đọc được kịch bản và câu nhắc; danh sách khách, lưu và gọi AI cần khoá điều khiển.
+
+## Tự đọc bình luận TikTok (tuỳ chọn)
+Thư mục `doc-binh-luan/`: chương trình Node chạy trên máy tính, CHỈ ĐỌC bình luận buổi live (thư viện không chính thức tiktok-live-connector, qua dịch vụ ký Euler Stream) rồi gửi vào `POST /api/phong/:ma/bl` (cần khoá). App hiện ở khung "Bình luận tự đến" (GET `/api/phong/:ma/bl?sau=id`, giữ 500 câu gần nhất mỗi phòng). Xem `doc-binh-luan/HUONG-DAN.txt`.

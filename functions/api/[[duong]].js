@@ -21,6 +21,7 @@ function luat(mode, host) {
 const BANG = `CREATE TABLE IF NOT EXISTS phong (
   ma TEXT PRIMARY KEY, khoa TEXT NOT NULL, state TEXT NOT NULL, khach TEXT NOT NULL,
   day TEXT NOT NULL, ver INTEGER NOT NULL, ngay TEXT NOT NULL, luot_ai INTEGER NOT NULL, tao_luc TEXT NOT NULL)`;
+const BANG_BL = `CREATE TABLE IF NOT EXISTS bl (id INTEGER PRIMARY KEY AUTOINCREMENT, ma TEXT NOT NULL, ten TEXT NOT NULL, noi TEXT NOT NULL, luc INTEGER NOT NULL)`;
 let daTaoBang = false;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -58,7 +59,7 @@ async function goiAI(env, prompt, maxTok) {
 export async function onRequest({ request, env, params }) {
   try {
     if (!env.DB) return loi('Chưa gắn cơ sở dữ liệu D1 tên DB', 500);
-    if (!daTaoBang) { await env.DB.prepare(BANG).run(); daTaoBang = true; }
+    if (!daTaoBang) { await env.DB.prepare(BANG).run(); await env.DB.prepare(BANG_BL).run(); await env.DB.prepare('CREATE INDEX IF NOT EXISTS bl_ma ON bl(ma, id)').run(); daTaoBang = true; }
     const p = Array.isArray(params.duong) ? params.duong : [params.duong].filter(Boolean);
     const m = request.method;
     const body = m === 'POST' ? await request.json().catch(() => ({})) : {};
@@ -106,6 +107,22 @@ export async function onRequest({ request, env, params }) {
     if (m === 'POST' && viec === 'day') {
       await env.DB.prepare('UPDATE phong SET day=?, ver=ver+1 WHERE ma=?').bind(JSON.stringify({ text: cat(body.text, 600), at: Date.now() }), ma).run();
       return json({ ok: true });
+    }
+    // Bình luận tự đến từ chương trình đọc bình luận trên máy tính (chỉ đọc TikTok)
+    if (m === 'POST' && viec === 'bl') {
+      const ds = (Array.isArray(body.ds) ? body.ds : []).slice(0, 50).map(x => ({ ten: cat(x?.ten, 60).trim() || 'Khách', noi: cat(x?.noi, 300).trim() })).filter(x => x.noi);
+      if (!ds.length) return json({ ok: true, them: 0 });
+      const now = Date.now();
+      await env.DB.batch(ds.map(x => env.DB.prepare('INSERT INTO bl (ma, ten, noi, luc) VALUES (?,?,?,?)').bind(ma, x.ten, x.noi, now)));
+      await env.DB.prepare('DELETE FROM bl WHERE ma=? AND id <= (SELECT id FROM bl WHERE ma=? ORDER BY id DESC LIMIT 1 OFFSET 500)').bind(ma, ma).run();
+      return json({ ok: true, them: ds.length });
+    }
+    if (m === 'GET' && viec === 'bl') {
+      const sau = Math.max(0, Number(new URL(request.url).searchParams.get('sau')) || 0);
+      const r = sau
+        ? await env.DB.prepare('SELECT id, ten, noi, luc FROM bl WHERE ma=? AND id>? ORDER BY id LIMIT 100').bind(ma, sau).all()
+        : await env.DB.prepare('SELECT * FROM (SELECT id, ten, noi, luc FROM bl WHERE ma=? ORDER BY id DESC LIMIT 50) ORDER BY id').bind(ma).all();
+      return json({ ds: r.results || [] });
     }
     if (m === 'POST' && viec === 'ai') {
       const gioiHan = Number(env.GIOI_HAN_AI) || 400, nay = homNay();

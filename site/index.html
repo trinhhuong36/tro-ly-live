@@ -4,7 +4,7 @@
 <title>Trợ lý live VIAURA</title>
 <link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
+<style>.blr{display:flex!important;gap:10px;align-items:flex-start;justify-content:flex-start;font-weight:400!important;margin:0!important;padding:5px 8px;border-radius:8px;text-align:left;cursor:pointer;color:var(--ink)!important}.blr input,.blck input{width:auto!important;flex:0 0 auto;margin:4px 0 0!important;padding:0!important}.blr span{flex:1}.blck{display:inline-flex!important;gap:6px;align-items:center;font-weight:400!important;margin:0!important}
 /* VOICE: bàn điều khiển phòng live, gọn, chắc tay
    IDEA: máy nhắc chữ đặt cạnh camera + bàn điều phối của người phụ live
    PICTURE: chính màn nhắc chữ và thẻ câu trả lời là hình
@@ -78,6 +78,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <main>
 <section data-v="binh-luan"><h2>Trả lời bình luận</h2>
 <p class="sub">Dán bình luận vào, mỗi dòng một bình luận (vd: <i>Tuấn: thơm lâu không shop</i>). AI gợi ý câu nói ngắn, bấm “Lên nhắc chữ” là điện thoại hiện ngay.</p>
+<div class="card" id="blTu"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><label style="margin:0">Bình luận tự đến từ TikTok <span class="note" id="blTrang">(chưa bật chương trình đọc bình luận)</span></label><label class="blck note"><input type="checkbox" id="blChiHoi"> Chỉ hiện câu hỏi và chữ C</label></div>
+<div id="blDs" style="max-height:260px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px"></div>
+<div class="acts"><button class="b" id="blChon" type="button">Đưa câu đã chọn xuống ô dưới</button><button class="b" id="blBo" type="button">Bỏ chọn</button></div>
+<p class="note">Muốn bình luận tự đến: chạy chương trình "doc-binh-luan" trên máy tính (xem HUONG-DAN trong thư mục đó). Không bật thì vẫn dán tay như cũ.</p></div>
 <div class="card"><label for="cmt">Bình luận đang chạy</label><textarea id="cmt" rows="4" placeholder="Tuấn: thơm lâu không shop&#10;Minh: nam hay nữ vậy&#10;Huy: C"></textarea>
 <div class="acts"><button class="b p" id="goiY" type="button">AI gợi ý trả lời</button><span class="note" id="aiNote"></span></div></div>
 <div id="ansList"></div>
@@ -192,6 +196,23 @@ $('#vNhac').onclick=()=>{const m=$('#vMa').value.trim();if(!/^\d{6}$/.test(m)){$
 $('#vDk').onclick=()=>{const m=$('#vMa').value.trim(),k=$('#vKhoa').value.trim();if(!/^\d{6}$/.test(m)||!k){$('#vLoi').textContent='Cần mã phòng 6 số và khoá';return}history.replaceState(null,'','#binh-luan');vao(m,k)};
 $('#vTao').onclick=async()=>{try{const d=await api('phong',{mat_khau:$('#vMk').value});history.replaceState(null,'','#binh-luan');vao(d.ma,d.khoa)}catch(e){$('#vLoi').textContent=e.message}};
 $('#thoat').onclick=()=>{MA='';KHOA='';clearTimeout(pollT);history.replaceState(null,'',location.pathname);route()};
+/* bình luận tự đến */
+let BL=[],blSau=0,blT=null,blChon=new Set(),blLanCuoi=0;
+const laHoi=t=>/^\s*c\s*$/i.test(t)||/\?|bao nhiêu|giá|mua|ở đâu|thơm|lâu|mùi|nam|nữ|ship|giao|size|ml|chai|đặt|chốt|còn|sao|không|ko\b|k\b|hả|nhỉ|nào|gì/i.test(t);
+function renderBL(){const chiHoi=$('#blChiHoi').checked;const L=BL.filter(x=>!chiHoi||laHoi(x.noi)).slice(-120);
+ $('#blDs').innerHTML=L.length?L.map(x=>`<label class="blr" style="background:${blChon.has(x.id)?'rgba(224,180,76,.18)':'transparent'}"><input type="checkbox" data-id="${x.id}" ${blChon.has(x.id)?'checked':''}><span><b>${esc(x.ten)}</b>: ${esc(x.noi)}${/^\s*c\s*$/i.test(x.noi)?' <span class="note">· chốt</span>':''}</span></label>`).join(''):'<span class="note">Chưa có bình luận nào.</span>';
+ $('#blDs').querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{const id=+c.dataset.id;c.checked?blChon.add(id):blChon.delete(id);renderBL()});
+ const box=$('#blDs');box.scrollTop=box.scrollHeight}
+async function pollBL(){clearTimeout(blT);if(!MA||!KHOA)return;
+ try{const d=await api('phong/'+MA+'/bl'+(blSau?'?sau='+blSau:''));const ds=d.ds||[];
+  if(ds.length){BL.push(...ds);if(BL.length>400)BL=BL.slice(-400);blSau=ds[ds.length-1].id;blLanCuoi=Math.max(...ds.map(x=>x.luc||0));renderBL()}
+  $('#blTrang').textContent=blLanCuoi&&Date.now()-blLanCuoi<120000?'(đang nhận)':blLanCuoi?'(2 phút nay không có bình luận mới)':'(chưa bật chương trình đọc bình luận)';
+ }catch(e){}
+ blT=setTimeout(pollBL,document.hidden?8000:2000)}
+$('#blChiHoi').onchange=renderBL;
+$('#blChon').onclick=()=>{const L=BL.filter(x=>blChon.has(x.id));if(!L.length)return;const cu=$('#cmt').value.trim();$('#cmt').value=(cu?cu+'\n':'')+L.map(x=>x.ten.replace(/:/g,' ')+': '+x.noi.replace(/\n/g,' ')).join('\n');blChon.clear();renderBL();$('#cmt').focus()};
+$('#blBo').onclick=()=>{blChon.clear();renderBL()};
+const _vao=vao;vao=(ma,khoa)=>{BL=[];blSau=0;blLanCuoi=0;blChon.clear();renderBL();_vao(ma,khoa);if(khoa)pollBL()};
 /* AI */
 $('#goiY').onclick=async()=>{const raw=$('#cmt').value.trim();if(!raw)return;const btn=$('#goiY');btn.disabled=true;$('#aiNote').textContent='AI đang nghĩ…';
  try{const j=await api('phong/'+MA+'/ai',{loai:'binh_luan',binh_luan:raw});

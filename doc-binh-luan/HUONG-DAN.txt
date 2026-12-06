@@ -1,0 +1,23 @@
+CHƯƠNG TRÌNH ĐỌC BÌNH LUẬN TIKTOK LIVE -> TRỢ LÝ LIVE VIAURA
+
+Làm gì: đọc bình luận của một buổi live TikTok và đưa vào thẻ "Bình luận" của app
+https://tro-ly-live.pages.dev. CHỈ ĐỌC: không đăng nhập TikTok, không gửi tin, không bấm gì.
+
+Cài một lần (Windows):
+1. Cài Node.js bản LTS: https://nodejs.org
+2. Chép cả thư mục doc-binh-luan về máy (vd D:\VIAURA\doc-binh-luan).
+
+Mỗi buổi live:
+1. Bật live trên TikTok trước.
+2. Bấm đúp CHAY-WINDOWS.bat. Lần đầu nó hỏi: tên kênh TikTok (không có @), mã phòng 6 số, khoá bàn điều khiển.
+3. Mở app trên máy tính, thẻ Bình luận: bình luận tự hiện trong khung "Bình luận tự đến".
+   Tích các câu muốn trả lời -> "Đưa câu đã chọn xuống ô dưới" -> "AI gợi ý trả lời".
+4. Tắt: đóng cửa sổ đen (hoặc Ctrl+C).
+Đổi kênh hoặc phòng: bấm DOI-KENH-HOAC-PHONG.bat.
+
+Lưu ý:
+- Đây là thư viện không chính thức (tiktok-live-connector). TikTok đổi cách làm thì có thể ngừng chạy;
+  khi đó vẫn dán bình luận bằng tay như cũ.
+- Thư viện nhờ một dịch vụ trung gian (Euler Stream) để nối vào live; bản miễn phí có giới hạn lượt.
+- Nên thử với tài khoản phụ trước. Dán tay vẫn là cách dự phòng khi live bán thật.
+- File cau-hinh.json chứa khoá phòng: không gửi cho ai.

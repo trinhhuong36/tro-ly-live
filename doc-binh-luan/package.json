@@ -1,0 +1,10 @@
+{
+  "name": "doc-binh-luan-viaura",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chỉ đọc bình luận TikTok LIVE và gửi vào Trợ lý live VIAURA",
+  "main": "doc.js",
+  "dependencies": {
+    "tiktok-live-connector": "2.5.0"
+  }
+}
