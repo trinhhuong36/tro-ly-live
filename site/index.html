@@ -99,14 +99,20 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <div class="card"><table class="stack"><thead><tr><th>Khách</th><th>Cần gì</th><th>Lúc</th><th>Đã nhắn</th></tr></thead><tbody id="kBody"></tbody></table></div>
 </section>
 <section data-v="phong-nen"><h2>Phông nền phòng live</h2>
-<p class="sub">Ảnh dọc 1080×1920 kiểu phòng trưng bày nước hoa, đặt sau lưng người live thật (phông xanh hoặc tách nền trong TikTok LIVE Studio). Chai vẽ chung, không ghi tên mùi.</p>
+<p class="sub">Ảnh dọc 1080×1920 đặt sau lưng người live thật (phông xanh hoặc tách nền trong TikTok LIVE Studio). Ảnh phòng thật lấy từ Pexels (giấy phép miễn phí, dùng bán hàng được), app thêm biển VIAURA và dòng chữ. Không ghi tên mùi.</p>
+<div class="card" style="margin-bottom:14px"><label>Chọn ảnh phòng</label><div id="nenLuoi" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:6px"></div>
+<label for="nenTu" style="margin-top:10px">Hoặc dùng ảnh của anh (ảnh anh chụp hoặc có quyền dùng)</label><input id="nenTu" type="file" accept="image/*"></div>
 <div class="row" style="align-items:start">
-<div class="card" style="flex:1 1 300px"><label for="nenKieu">Kiểu phòng</label><select id="nenKieu"></select>
-<label for="nenChu" style="margin-top:10px">Chữ trên quầy</label><input id="nenChu" value="SẮP RA MẮT" maxlength="24">
+<div class="card" style="flex:1 1 300px">
+<label for="nenMo">Làm mờ nền (cho người live nổi hơn)</label><select id="nenMo"><option value="0">Không mờ</option><option value="4" selected>Mờ nhẹ</option><option value="10">Mờ nhiều</option></select>
+<label for="nenToi" style="margin-top:10px">Độ tối</label><select id="nenToi"><option value="0">Giữ nguyên</option><option value="0.2" selected>Tối nhẹ</option><option value="0.4">Tối nhiều</option></select>
+<label for="nenBien" style="margin-top:10px">Biển VIAURA</label><select id="nenBien"><option value="tren" selected>Trên cùng</option><option value="khong">Không hiện</option></select>
+<label for="nenChu" style="margin-top:10px">Chữ dưới cùng</label><input id="nenChu" value="SẮP RA MẮT" maxlength="24">
 <label for="nenPhu" style="margin-top:10px">Dòng phụ (tuỳ chọn)</label><input id="nenPhu" value="Bấm theo dõi để biết ngày mở bán" maxlength="44">
 <div class="warn" id="nenWarn"></div>
 <div class="acts"><button class="b p" id="nenTai" type="button">Tải ảnh PNG</button></div>
-<p class="note">Cách dùng: TikTok LIVE Studio → thêm nguồn Ảnh (ảnh này) → thêm Camera, bật tách nền hoặc Chroma key (phông xanh) → kéo camera lên trên ảnh. Người live phải chiếm phần lớn khung, nói và trả lời bình luận thật.</p></div>
+<p class="note" id="nenNguon"></p>
+<p class="note">Cách dùng: TikTok LIVE Studio → thêm nguồn Ảnh (ảnh này) → thêm Camera, bật tách nền hoặc Chroma key (phông xanh) → kéo camera lên trên ảnh. Người live phải chiếm phần lớn khung, nói và trả lời bình luận thật. Ảnh Pinterest thường có chủ, chỉ nên xem lấy ý, không tải về dùng.</p></div>
 <div style="flex:0 1 300px"><canvas id="nenCv" style="width:100%;max-width:300px;aspect-ratio:9/16;border-radius:12px;border:1px solid var(--line);display:block"></canvas></div>
 </div></section>
 </main>
@@ -228,55 +234,41 @@ let acc=0,last=0;function tick(t){const b=$('#tpBox');if(run&&last&&$('#v-nhac')
  const L=S.script||[];for(let i=L.length-1;i>=0;i--){const el=$('#tps'+i);if(el&&el.offsetTop-b.scrollTop<160){if(i!==cur){cur=i;document.querySelectorAll('#tpBox .s').forEach((s,j)=>s.classList.toggle('cur',j===cur));const s=L[cur];$('#tpSec').textContent=`${cur+1}/${L.length} · ${s.ten} · ${s.phut||'?'} phút`}break}}}
  last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick);
 /* phông nền */
-const NEN={go:{ten:'Tủ gỗ ấm',tuong:['#3a2516','#1c120b'],ke:'#7a4f2c',keS:'#4a2e18',den:'#ffcf7a',chu:'#f3d9a4',quay:'#f3d9a4',chai:['#d9a441','#b4692e','#8a5a2b','#e6c27a']},
- den:{ten:'Đen ánh vàng',tuong:['#16181d','#050607'],ke:'#2a2b30',keS:'#121316',den:'#e0b44c',chu:'#e0b44c',quay:'#e0b44c',chai:['#e0b44c','#c9c2b0','#8f6b2e','#5d6b7a']},
- navy:{ten:'Xanh navy VIAURA',tuong:['#1d2d52','#0b1428'],ke:'#d9c28a',keS:'#8c7748',den:'#ffe2a0',chu:'#e0b44c',quay:'#14213d',chai:['#e0b44c','#9fb6d9','#f1e6cc','#6d86b5']},
- sang:{ten:'Trắng sáng',tuong:['#f4efe6','#d9d0c1'],ke:'#ffffff',keS:'#b9ab95',den:'#fff6dc',chu:'#14213d',quay:'#14213d',chai:['#c9a45c','#14213d','#b88b6a','#7d8fa8']}};
-function veNen(cv,kieu,chu,bang){const c=cv.getContext('2d'),W=1080,H=1920,t=NEN[kieu]||NEN.go;cv.width=W;cv.height=H;
- const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,t.tuong[0]);g.addColorStop(1,t.tuong[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
- // ô tường dọc + dải đèn
- for(let i=0;i<4;i++){const x=40+i*260;c.fillStyle='rgba(255,255,255,0.03)';c.fillRect(x,120,220,1500);c.strokeStyle='rgba(0,0,0,0.25)';c.lineWidth=4;c.strokeRect(x,120,220,1500)}
- for(const x of[30,W-30]){const l=c.createLinearGradient(x-40,0,x+40,0);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(.5,t.den);l.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=.55;c.fillStyle=l;c.fillRect(x-40,100,80,1550);c.globalAlpha=1}
- // biển tên
- c.fillStyle='rgba(0,0,0,0.25)';c.fillRect(240,150,600,170);c.strokeStyle=t.chu;c.lineWidth=3;c.strokeRect(255,165,570,140);
- c.fillStyle=t.chu;c.textAlign='center';c.font='700 96px "Be Vietnam Pro",Georgia,serif';c.fillText('VIAURA',W/2,265);
- c.font='600 30px "Be Vietnam Pro",sans-serif';c.fillText('NƯỚC HOA NAM',W/2,300);
- // kệ + chai
- const ke=[520,820,1120];let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
- ke.forEach((y,k)=>{
-  for(let i=0;i<7;i++){const cx=110+i*143,w=78,h=118+((i+k)%3)*14,x=cx-w/2,top=y-h,col=t.chai[(i+k)%t.chai.length];
-   // bóng chai
-   c.fillStyle='rgba(0,0,0,0.3)';c.beginPath();c.ellipse(cx,y+4,w*.6,10,0,0,7);c.fill();
-   // thân kính
-   const b=c.createLinearGradient(x,0,x+w,0);b.addColorStop(0,'rgba(255,255,255,0.55)');b.addColorStop(.18,col);b.addColorStop(.7,col);b.addColorStop(1,'rgba(0,0,0,0.35)');
-   c.fillStyle=b;c.beginPath();c.roundRect(x,top,w,h,10);c.fill();
-   c.fillStyle='rgba(255,255,255,0.35)';c.fillRect(x+8,top+10,8,h-20);
-   // nhãn nhỏ không chữ tên mùi
-   c.fillStyle='rgba(255,255,255,0.8)';c.fillRect(cx-22,top+h*.45,44,26);c.fillStyle=t.tuong[1];c.font='700 13px sans-serif';c.fillText('VIAURA',cx,top+h*.45+18);
-   // cổ + nắp vàng
-   c.fillStyle='#c9a24a';c.fillRect(cx-12,top-14,24,14);const n=c.createLinearGradient(cx-24,0,cx+24,0);n.addColorStop(0,'#8a6a25');n.addColorStop(.4,'#f6dc8c');n.addColorStop(1,'#7a5a1d');c.fillStyle=n;c.beginPath();c.roundRect(cx-24,top-58,48,46,6);c.fill()}
-  // tấm kệ
-  c.fillStyle=t.ke;c.fillRect(40,y,W-80,26);c.fillStyle=t.keS;c.fillRect(40,y+26,W-80,14);
-  const s=c.createLinearGradient(0,y+40,0,y+110);s.addColorStop(0,'rgba(0,0,0,0.35)');s.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=s;c.fillRect(40,y+40,W-80,70);
-  // đèn hắt dưới kệ
-  const d=c.createRadialGradient(W/2,y-150,10,W/2,y-150,520);d.addColorStop(0,'rgba(255,230,170,0.10)');d.addColorStop(1,'rgba(255,230,170,0)');c.fillStyle=d;c.fillRect(0,y-320,W,320)});
- // hạt sáng mờ
- for(let i=0;i<40;i++){const x=rnd()*W,y=rnd()*1400+100,r=6+rnd()*22;const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,220,150,0.25)');q.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)}
- // quầy phía trước
- const qy=1500;const qg=c.createLinearGradient(0,qy,0,H);qg.addColorStop(0,t.ke);qg.addColorStop(1,t.keS);c.fillStyle=qg;c.fillRect(0,qy,W,H-qy);
- c.fillStyle='rgba(255,255,255,0.18)';c.fillRect(0,qy,W,8);c.fillStyle='rgba(0,0,0,0.25)';for(let x=0;x<W;x+=120)c.fillRect(x,qy+30,4,H-qy-30);
- // chai trưng trên quầy hai bên
- for(const cx of[150,930]){const w=110,h=170,top=qy-h,col=t.chai[0];const b=c.createLinearGradient(cx-w/2,0,cx+w/2,0);b.addColorStop(0,'rgba(255,255,255,0.6)');b.addColorStop(.2,col);b.addColorStop(1,'rgba(0,0,0,0.4)');c.fillStyle=b;c.beginPath();c.roundRect(cx-w/2,top,w,h,14);c.fill();const n=c.createLinearGradient(cx-32,0,cx+32,0);n.addColorStop(0,'#8a6a25');n.addColorStop(.4,'#f6dc8c');n.addColorStop(1,'#7a5a1d');c.fillStyle=n;c.beginPath();c.roundRect(cx-32,top-74,64,60,8);c.fill();c.fillStyle='#c9a24a';c.fillRect(cx-16,top-16,32,16)}
- c.fillStyle=t.quay;c.font='800 64px "Be Vietnam Pro",sans-serif';c.fillText(chu||'',W/2,qy+150);
- if(bang){c.font='600 34px "Be Vietnam Pro",sans-serif';c.fillText(bang,W/2,qy+215)}
- // khung an toàn cho người live (chỉ khi xem trước)
+const ANH=[
+ {id:'34937973',ten:'Tủ gỗ đèn ấm'},{id:'33661202',ten:'Kệ trống đèn vàng'},{id:'27410076',ten:'Kệ đen ô sáng'},
+ {id:'9329002',ten:'Vách gỗ tối'},{id:'38874193',ten:'Phòng chờ tối'},{id:'8350474',ten:'Đá đen vân vàng'},
+ {id:'28678990',ten:'Đèn chùm vàng'},{id:'33685861',ten:'Đá trắng, gỗ'},{id:'29917956',ten:'Hành lang đá'},{id:'37869689',ten:'Sảnh vàng'}];
+const nenS={chon:ANH[0].id,anhTu:null},anhCache={};
+function layAnh(src){return anhCache[src]||(anhCache[src]=new Promise((ok,loi)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=loi;i.src=src}))}
+function veNen(cv,img,o){const c=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv.height=H;
+ c.fillStyle='#111';c.fillRect(0,0,W,H);
+ if(img){const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;
+  c.filter=o.mo>0?`blur(${o.mo}px)`:'none';const m=o.mo*3;c.drawImage(img,(W-w)/2-m,(H-h)/2-m,w+2*m,h+2*m);c.filter='none'}
+ if(o.toi>0){c.fillStyle=`rgba(0,0,0,${o.toi})`;c.fillRect(0,0,W,H)}
+ // viền tối nhẹ quanh khung cho sang
+ const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.45)');c.fillStyle=v;c.fillRect(0,0,W,H);
+ c.textAlign='center';
+ if(o.bien){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'rgba(8,12,24,0.75)');g.addColorStop(1,'rgba(8,12,24,0)');c.fillStyle=g;c.fillRect(0,0,W,360);
+  c.fillStyle='#e8c977';c.font='600 104px "Be Vietnam Pro",Georgia,serif';c.letterSpacing='18px';c.fillText('VIAURA',W/2+9,200);
+  c.letterSpacing='10px';c.font='500 30px "Be Vietnam Pro",sans-serif';c.fillStyle='rgba(255,240,210,0.9)';c.fillText('NƯỚC HOA NAM',W/2+5,252);c.letterSpacing='0px';
+  c.strokeStyle='rgba(232,201,119,0.8)';c.lineWidth=2;c.beginPath();c.moveTo(W/2-210,285);c.lineTo(W/2-30,285);c.moveTo(W/2+30,285);c.lineTo(W/2+210,285);c.stroke();
+  c.fillStyle='#e8c977';c.beginPath();c.moveTo(W/2,275);c.lineTo(W/2+10,285);c.lineTo(W/2,295);c.lineTo(W/2-10,285);c.fill()}
+ if(o.chu||o.phu){const y0=H-330,g=c.createLinearGradient(0,y0,0,H);g.addColorStop(0,'rgba(8,12,24,0)');g.addColorStop(.45,'rgba(8,12,24,0.78)');g.addColorStop(1,'rgba(8,12,24,0.9)');c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
+  c.fillStyle='#e8c977';c.font='700 72px "Be Vietnam Pro",sans-serif';c.letterSpacing='6px';c.fillText(o.chu||'',W/2+3,H-150);c.letterSpacing='0px';
+  if(o.phu){c.fillStyle='rgba(255,245,225,0.95)';c.font='500 36px "Be Vietnam Pro",sans-serif';c.fillText(o.phu,W/2,H-90)}}
 }
-function veXem(){const cv=$('#nenCv');veNen(cv,$('#nenKieu').value,$('#nenChu').value.trim(),$('#nenPhu').value.trim());
+async function veXem(){const cv=$('#nenCv');let img=null,src;
+ if(nenS.chon==='tu'&&nenS.anhTu)src=nenS.anhTu;else src='nen/p'+nenS.chon+'.jpg';
+ try{img=await layAnh(src)}catch(e){img=null}
+ veNen(cv,img,{mo:+$('#nenMo').value,toi:+$('#nenToi').value,bien:$('#nenBien').value==='tren',chu:$('#nenChu').value.trim(),phu:$('#nenPhu').value.trim()});
+ const a=ANH.find(x=>x.id===nenS.chon);$('#nenNguon').innerHTML=a?`Ảnh: <a href="https://www.pexels.com/photo/${a.id}/" target="_blank" rel="noopener">Pexels ${a.id}</a> (giấy phép Pexels, dùng thương mại được, không cần ghi công).`:'Ảnh của anh, chỉ nằm trên máy này.';
  const w=kiem($('#nenChu').value+' '+$('#nenPhu').value,S.mode);$('#nenWarn').textContent=w.length?'⚠ '+w.join(' · '):''}
-$('#nenKieu').innerHTML=Object.entries(NEN).map(([k,v])=>`<option value="${k}">${esc(v.ten)}</option>`).join('');
-['#nenKieu','#nenChu','#nenPhu'].forEach(s=>$(s).addEventListener('input',veXem));
-$('#nenTai').onclick=()=>{veXem();const a=document.createElement('a');a.download='VIAURA-phong-nen-live-'+$('#nenKieu').value+'.png';a.href=$('#nenCv').toDataURL('image/png');a.click()};
-document.fonts?.ready?.then(veXem);veXem();
+function veLuoi(){$('#nenLuoi').innerHTML=ANH.map(a=>`<button type="button" data-id="${a.id}" title="${esc(a.ten)}" style="padding:0;border:3px solid ${nenS.chon===a.id?'var(--gold,#c9a24a)':'transparent'};border-radius:10px;overflow:hidden;background:none;cursor:pointer"><img src="nen/p${a.id}.jpg" alt="${esc(a.ten)}" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;display:block"><span style="display:block;font-size:11px;padding:3px 2px">${esc(a.ten)}</span></button>`).join('');
+ $('#nenLuoi').querySelectorAll('button').forEach(b=>b.onclick=()=>{nenS.chon=b.dataset.id;veLuoi();veXem()})}
+$('#nenTu').onchange=e=>{const f=e.target.files[0];if(!f)return;if(nenS.anhTu)URL.revokeObjectURL(nenS.anhTu);nenS.anhTu=URL.createObjectURL(f);nenS.chon='tu';veLuoi();veXem()};
+['#nenMo','#nenToi','#nenBien','#nenChu','#nenPhu'].forEach(s=>$(s).addEventListener('input',veXem));
+$('#nenTai').onclick=async()=>{await veXem();const a=document.createElement('a');a.download='VIAURA-phong-nen-live-'+nenS.chon+'.png';a.href=$('#nenCv').toDataURL('image/png');a.click()};
+veLuoi();document.fonts?.ready?.then(veXem);veXem();
 
 /* khởi động: ?p=123456 mở nhắc chữ thẳng */
 const qp=new URLSearchParams(location.search).get('p');
