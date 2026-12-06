@@ -48,8 +48,8 @@ async function layCauHinh() {
   async function noi() {
     const conn = new TikTokLiveConnection(c.kenh, { enableExtendedGiftInfo: false });
     conn.on(WebcastEvent.CHAT, d => {
-      const ten = d?.user?.nickname || d?.user?.uniqueId || 'Khách';
-      const noi = String(d?.comment || '').trim();
+      const ten = d?.user?.nickname || d?.user?.uniqueId || d?.user?.displayId || 'Khách';
+      const noi = String(d?.comment || d?.content || '').trim();
       if (!noi) return;
       hang.push({ ten, noi });
       console.log(`  ${ten}: ${noi}`);
