@@ -103,14 +103,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <div class="card"><table class="stack"><thead><tr><th>Khách</th><th>Cần gì</th><th>Lúc</th><th>Đã nhắn</th></tr></thead><tbody id="kBody"></tbody></table></div>
 </section>
 <section data-v="phong-nen"><h2>Phông nền phòng live</h2>
-<p class="sub">Ảnh dọc 1080×1920 đặt sau lưng người live thật (phông xanh hoặc tách nền trong TikTok LIVE Studio). Ảnh phòng thật lấy từ Pexels (giấy phép miễn phí, dùng bán hàng được), app thêm biển VIAURA và dòng chữ. Không ghi tên mùi.</p>
+<p class="sub">Ảnh dọc 1080×1920 đặt sau lưng người live thật (phông xanh hoặc tách nền trong TikTok LIVE Studio). Ảnh phòng thật lấy từ Pexels (giấy phép miễn phí, dùng bán hàng được), app gắn logo VIAURA và dòng chữ. Không ghi tên mùi.</p>
 <div class="card" style="margin-bottom:14px"><label>Chọn ảnh phòng</label><div id="nenLuoi" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:6px"></div>
 <label for="nenTu" style="margin-top:10px">Hoặc dùng ảnh của anh (ảnh anh chụp hoặc có quyền dùng)</label><input id="nenTu" type="file" accept="image/*"></div>
 <div class="row" style="align-items:start">
 <div class="card" style="flex:1 1 300px">
 <label for="nenMo">Làm mờ nền (cho người live nổi hơn)</label><select id="nenMo"><option value="0">Không mờ</option><option value="4" selected>Mờ nhẹ</option><option value="10">Mờ nhiều</option></select>
 <label for="nenToi" style="margin-top:10px">Độ tối</label><select id="nenToi"><option value="0">Giữ nguyên</option><option value="0.2" selected>Tối nhẹ</option><option value="0.4">Tối nhiều</option></select>
-<label for="nenBien" style="margin-top:10px">Biển VIAURA</label><select id="nenBien"><option value="tren" selected>Trên cùng</option><option value="khong">Không hiện</option></select>
+<label for="nenBien" style="margin-top:10px">Logo VIAURA</label><select id="nenBien"><option value="tren" selected>Trên cùng</option><option value="khong">Không hiện</option></select>
 <label for="nenChu" style="margin-top:10px">Chữ dưới cùng</label><input id="nenChu" value="SẮP RA MẮT" maxlength="24">
 <label for="nenPhu" style="margin-top:10px">Dòng phụ (tuỳ chọn)</label><input id="nenPhu" value="Bấm theo dõi để biết ngày mở bán" maxlength="44">
 <div class="warn" id="nenWarn"></div>
@@ -259,7 +259,7 @@ const ANH=[
  {id:'34937973',ten:'Tủ gỗ đèn ấm'},{id:'33661202',ten:'Kệ trống đèn vàng'},{id:'27410076',ten:'Kệ đen ô sáng'},
  {id:'9329002',ten:'Vách gỗ tối'},{id:'38874193',ten:'Phòng chờ tối'},{id:'8350474',ten:'Đá đen vân vàng'},
  {id:'28678990',ten:'Đèn chùm vàng'},{id:'33685861',ten:'Đá trắng, gỗ'},{id:'29917956',ten:'Hành lang đá'},{id:'37869689',ten:'Sảnh vàng'}];
-const nenS={chon:ANH[0].id,anhTu:null},anhCache={};
+const nenS={chon:ANH[0].id,anhTu:null},anhCache={};const LOGO='logo-viaura.png';
 function layAnh(src){return anhCache[src]||(anhCache[src]=new Promise((ok,loi)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=loi;i.src=src}))}
 function veNen(cv,img,o){const c=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv.height=H;
  c.fillStyle='#111';c.fillRect(0,0,W,H);
@@ -269,11 +269,8 @@ function veNen(cv,img,o){const c=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv
  // viền tối nhẹ quanh khung cho sang
  const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.45)');c.fillStyle=v;c.fillRect(0,0,W,H);
  c.textAlign='center';
- if(o.bien){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'rgba(8,12,24,0.75)');g.addColorStop(1,'rgba(8,12,24,0)');c.fillStyle=g;c.fillRect(0,0,W,360);
-  c.fillStyle='#e8c977';c.font='600 104px "Be Vietnam Pro",Georgia,serif';c.letterSpacing='18px';c.fillText('VIAURA',W/2+9,200);
-  c.letterSpacing='10px';c.font='500 30px "Be Vietnam Pro",sans-serif';c.fillStyle='rgba(255,240,210,0.9)';c.fillText('NƯỚC HOA NAM',W/2+5,252);c.letterSpacing='0px';
-  c.strokeStyle='rgba(232,201,119,0.8)';c.lineWidth=2;c.beginPath();c.moveTo(W/2-210,285);c.lineTo(W/2-30,285);c.moveTo(W/2+30,285);c.lineTo(W/2+210,285);c.stroke();
-  c.fillStyle='#e8c977';c.beginPath();c.moveTo(W/2,275);c.lineTo(W/2+10,285);c.lineTo(W/2,295);c.lineTo(W/2-10,285);c.fill()}
+ if(o.bien&&o.logo){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'rgba(8,14,32,0.82)');g.addColorStop(.7,'rgba(8,14,32,0.45)');g.addColorStop(1,'rgba(8,14,32,0)');c.fillStyle=g;c.fillRect(0,0,W,640);
+  const lw=250,lh=lw*o.logo.height/o.logo.width;c.drawImage(o.logo,(W-lw)/2,60,lw,lh)}
  if(o.chu||o.phu){const y0=H-330,g=c.createLinearGradient(0,y0,0,H);g.addColorStop(0,'rgba(8,12,24,0)');g.addColorStop(.45,'rgba(8,12,24,0.78)');g.addColorStop(1,'rgba(8,12,24,0.9)');c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
   c.fillStyle='#e8c977';c.font='700 72px "Be Vietnam Pro",sans-serif';c.letterSpacing='6px';c.fillText(o.chu||'',W/2+3,H-150);c.letterSpacing='0px';
   if(o.phu){c.fillStyle='rgba(255,245,225,0.95)';c.font='500 36px "Be Vietnam Pro",sans-serif';c.fillText(o.phu,W/2,H-90)}}
@@ -281,7 +278,8 @@ function veNen(cv,img,o){const c=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv
 async function veXem(){const cv=$('#nenCv');let img=null,src;
  if(nenS.chon==='tu'&&nenS.anhTu)src=nenS.anhTu;else src='nen/p'+nenS.chon+'.jpg';
  try{img=await layAnh(src)}catch(e){img=null}
- veNen(cv,img,{mo:+$('#nenMo').value,toi:+$('#nenToi').value,bien:$('#nenBien').value==='tren',chu:$('#nenChu').value.trim(),phu:$('#nenPhu').value.trim()});
+ let logo=null;try{logo=await layAnh(LOGO)}catch(e){}
+ veNen(cv,img,{mo:+$('#nenMo').value,toi:+$('#nenToi').value,bien:$('#nenBien').value==='tren',logo,chu:$('#nenChu').value.trim(),phu:$('#nenPhu').value.trim()});
  const a=ANH.find(x=>x.id===nenS.chon);$('#nenNguon').innerHTML=a?`Ảnh: <a href="https://www.pexels.com/photo/${a.id}/" target="_blank" rel="noopener">Pexels ${a.id}</a> (giấy phép Pexels, dùng thương mại được, không cần ghi công).`:'Ảnh của anh, chỉ nằm trên máy này.';
  const w=kiem($('#nenChu').value+' '+$('#nenPhu').value,S.mode);$('#nenWarn').textContent=w.length?'⚠ '+w.join(' · '):''}
 function veLuoi(){$('#nenLuoi').innerHTML=ANH.map(a=>`<button type="button" data-id="${a.id}" title="${esc(a.ten)}" style="padding:0;border:3px solid ${nenS.chon===a.id?'var(--gold,#c9a24a)':'transparent'};border-radius:10px;overflow:hidden;background:none;cursor:pointer"><img src="nen/p${a.id}.jpg" alt="${esc(a.ten)}" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;display:block"><span style="display:block;font-size:11px;padding:3px 2px">${esc(a.ten)}</span></button>`).join('');
