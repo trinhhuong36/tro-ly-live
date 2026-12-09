@@ -37,10 +37,17 @@ const cat = (s, n) => String(s ?? '').slice(0, n);
 // Tên kênh TikTok: nhận tên, @tên hoặc link tiktok.com/@tên/live
 const tenKenh = (s) => { s = String(s ?? '').trim(); const m = s.match(/tiktok\.com\/@([\w.]+)/i); return (m ? m[1] : s.replace(/^@/, '')).replace(/[^\w.]/g, '').slice(0, 40); };
 
+// Giọng ElevenLabs của KOL: tên + Voice ID (không phải bí mật; khoá ElevenLabs vẫn chỉ ở máy chủ)
+const maGiong = (v) => /^[A-Za-z0-9]{10,40}$/.test(String(v ?? '')) ? String(v) : '';
+function sachGiong(g) {
+  const mac = [{ ten: 'Đức Bảo', id: 'Zqom4f3KGEKbRraddVUB' }];
+  if (!Array.isArray(g)) return mac;
+  return g.slice(0, 12).map(x => ({ ten: cat(x?.ten, 30).trim() || 'Giọng', id: maGiong(x?.id) })).filter(x => x.id);
+}
 function sachState(s) {
   s = s && typeof s === 'object' ? s : {};
   const script = Array.isArray(s.script) ? s.script.slice(0, 20).map(p => ({ ten: cat(p?.ten, 80), phut: Math.max(1, Math.min(60, Number(p?.phut) || 3)), loi: cat(p?.loi, 3000) })) : [];
-  return { mode: s.mode === 'da' ? 'da' : 'chua', cach: s.cach === 'ai' ? 'ai' : 'nguoi', kenh: tenKenh(s.kenh), host: cat(s.host || 'mình', 30), script };
+  return { mode: s.mode === 'da' ? 'da' : 'chua', cach: s.cach === 'ai' ? 'ai' : 'nguoi', kenh: tenKenh(s.kenh), giongs: sachGiong(s.giongs), chon_giong: maGiong(s.chon_giong), host: cat(s.host || 'mình', 30), script };
 }
 function sachKhach(k) {
   return Array.isArray(k) ? k.slice(0, 300).map(x => ({ ten: cat(x?.ten, 60), can: cat(x?.can, 120), luc: cat(x?.luc, 10), xong: !!x?.xong })) : [];
@@ -98,7 +105,7 @@ export async function onRequest({ request, env, params }) {
       if (coKhoa) {
         o.khach = JSON.parse(row.khach); o.luot_ai = row.ngay === homNay() ? row.luot_ai : 0;
         const g = await env.DB.prepare('SELECT ky_tu FROM giong WHERE ma=? AND ngay=?').bind(ma, homNay()).first();
-        o.giong = { co: !!(env.ELEVENLABS_API_KEY && env.ELEVEN_VOICE), ky_tu: g ? g.ky_tu : 0, gioi_han: Number(env.GIOI_HAN_GIONG) || 80000 };
+        o.giong = { co: !!env.ELEVENLABS_API_KEY, ky_tu: g ? g.ky_tu : 0, gioi_han: Number(env.GIOI_HAN_GIONG) || 80000 };
       }
       return json(o);
     }
@@ -170,14 +177,16 @@ Chỉ trả về JSON: {"phan":[{"ten":"","phut":3,"loi":""}]}`, 16000);
     }
     // Chế độ 2 (AI nói): đổi chữ thành giọng ElevenLabs, trả về mp3. Khoá ElevenLabs chỉ nằm ở máy chủ.
     if (m === 'POST' && viec === 'noi') {
-      if (!env.ELEVENLABS_API_KEY || !env.ELEVEN_VOICE) return loi('Chưa gắn giọng ElevenLabs (ELEVENLABS_API_KEY, ELEVEN_VOICE) trên Cloudflare', 501);
+      const voice = maGiong(body.voice) || maGiong(env.ELEVEN_VOICE);
+      if (!env.ELEVENLABS_API_KEY) return loi('Chưa gắn khoá ElevenLabs (ELEVENLABS_API_KEY) trên Cloudflare', 501);
+      if (!voice) return loi('Chưa chọn giọng (Voice ID)');
       const text = cat(body.text, 400).trim();
       if (!text) return loi('Chưa có câu để đọc');
       const nay = homNay(), gh = Number(env.GIOI_HAN_GIONG) || 80000;
       const g = await env.DB.prepare('SELECT ky_tu FROM giong WHERE ma=? AND ngay=?').bind(ma, nay).first();
       const da = g ? g.ky_tu : 0;
       if (da + text.length > gh) return loi(`Phòng đã đọc hết ${gh} ký tự giọng hôm nay`, 429);
-      const goi = async (coNgonNgu) => fetch(`${env.ELEVEN_URL || 'https://api.elevenlabs.io'}/v1/text-to-speech/${encodeURIComponent(env.ELEVEN_VOICE)}?output_format=mp3_44100_128`, {
+      const goi = async (coNgonNgu) => fetch(`${env.ELEVEN_URL || 'https://api.elevenlabs.io'}/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'xi-api-key': env.ELEVENLABS_API_KEY, accept: 'audio/mpeg' },
         body: JSON.stringify({ text, model_id: env.ELEVEN_MODEL || 'eleven_v4_turbo', ...(coNgonNgu ? { language_code: 'vi' } : {}) })
       });

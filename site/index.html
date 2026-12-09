@@ -109,14 +109,19 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <div class="card"><div class="acts" style="margin-top:0;align-items:center"><button class="b p" id="anChay" type="button">Bắt đầu cho AI nói</button><button class="b" id="anBoQua" type="button">Bỏ qua câu đang nói</button><span class="note" id="anTrang">Đang tắt</span></div>
 <div class="ans" id="anDang" style="min-height:1.5em"></div><div class="warn" id="anLoi"></div></div>
 <div class="card"><div class="row">
-<div><label for="anGiong">Giọng</label><select id="anGiong"><option value="el">ElevenLabs (giọng đã gắn trên máy chủ)</option><option value="may">Giọng có sẵn của máy (miễn phí)</option></select></div>
+<div><label for="anGiong">Giọng</label><select id="anGiong"><option value="el">ElevenLabs (giọng KOL)</option><option value="may">Giọng có sẵn của máy (miễn phí)</option></select></div>
+<div><label for="anKol">Giọng KOL (ElevenLabs)</label><select id="anKol"></select></div>
 <div><label for="anGiongMay">Giọng máy</label><select id="anGiongMay"></select></div>
 <div><label for="anLoa">Loa phát (giọng ElevenLabs)</label><select id="anLoa"><option value="">Loa mặc định của máy</option></select></div>
 <div style="flex:0 0 150px"><label for="anTocDo">Tốc độ đọc</label><select id="anTocDo"><option value="0.9">Chậm</option><option value="1" selected>Vừa</option><option value="1.1">Nhanh</option></select></div>
 <div style="flex:0 0 150px"><label for="anNghi">Nghỉ giữa câu</label><select id="anNghi"><option value="0.6">0,6 giây</option><option value="1.2" selected>1,2 giây</option><option value="2.5">2,5 giây</option></select></div>
 </div>
 <div class="acts"><label class="blck note"><input type="checkbox" id="anChao" checked> Chào người mới vào</label><label class="blck note"><input type="checkbox" id="anTL" checked> Trả lời bình luận</label><label class="blck note"><input type="checkbox" id="anKB" checked> Đọc kịch bản khi vắng</label></div>
-<p class="note" id="anGiongNote"></p></div>
+<p class="note" id="anGiongNote"></p>
+<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Thêm hoặc xoá giọng KOL</summary>
+<div id="anKolDs" style="margin-top:8px"></div>
+<div class="row" style="margin-top:6px"><div><label for="anKolTen">Tên giọng</label><input id="anKolTen" maxlength="30" placeholder="Quang Dương"></div><div><label for="anKolId">Voice ID trong ElevenLabs</label><input id="anKolId" maxlength="40" placeholder="Zqom4f3KGEKbRraddVUB" autocomplete="off"></div><div style="flex:0 0 auto"><button class="b" id="anKolThem" type="button">Thêm giọng</button></div></div>
+<p class="note">Voice ID lấy trong ElevenLabs: My Voices, bấm vào giọng, nút Copy voice ID.</p></details></div>
 <div class="card"><label for="anNgay">Bắt AI nói câu này ngay (chen lên đầu)</label><div class="row"><div style="flex:1 1 300px"><input id="anNgay" maxlength="400" placeholder="Ví dụ: Anh nào cần tư vấn mùi đi làm cứ gõ lên nha"></div><div style="flex:0 0 auto"><button class="b p" id="anNgayGo" type="button">Nói ngay</button></div></div></div>
 <div class="row" style="align-items:start"><div class="card" style="flex:1 1 320px"><label>Hàng chờ</label><div id="anHang" class="note">Trống</div></div>
 <div class="card" style="flex:1 1 320px"><label>Đã nói gần đây</label><div id="anDaNoi" class="note">Chưa nói câu nào</div></div></div>
@@ -150,7 +155,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MUI=['Azuze Storm','Gentleman','Erox','Dark Legend','Royal Legacy','No.13','Wood','Tobaco','Simple'];
-let S={mode:'chua',cach:'nguoi',kenh:'',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
+let S={mode:'chua',cach:'nguoi',kenh:'',giongs:[{ten:'Đức Bảo',id:'Zqom4f3KGEKbRraddVUB'}],chon_giong:'',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 async function api(path,body,method){const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json',...(KHOA?{'x-khoa':KHOA}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({loi:'Máy chủ trả lỗi '+r.status}));if(!r.ok)throw new Error(d.loi||('Lỗi '+r.status));return d}
 function kiem(t,m){const w=[],x=String(t||'').toLowerCase();
@@ -203,7 +208,7 @@ let pollT=null,failN=0;
 async function poll(){clearTimeout(pollT);if(!MA)return;
  try{const d=await api('phong/'+MA);failN=0;
   if(d.ver!==VER){VER=d.ver;const dd=d.day||{};if((dd.at||0)>=(P.at||0))P={text:String(dd.text||''),at:dd.at||0};
-   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',cach:'nguoi',kenh:'',host:'mình',script:[]},d.state||{});if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
+   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',cach:'nguoi',kenh:'',giongs:[{ten:'Đức Bảo',id:'Zqom4f3KGEKbRraddVUB'}],chon_giong:'',host:'mình',script:[]},d.state||{});if(typeof anVeKol==='function')anVeKol();if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
   if(KHOA&&d.luot_ai!=null)$('#pLuot').textContent=`Hôm nay đã dùng ${d.luot_ai} lượt AI`;if(KHOA&&d.giong&&typeof AN!=='undefined'){const cu=AN.giong;AN.giong=d.giong;if(!d.giong.co&&!cu)$('#anGiong').value='may';if(!AN.chay)anRender()}
   if(!KHOA)setSync('Đã kết nối');
  }catch(e){failN++;if(/Không có phòng/.test(e.message)){$('#vLoi').textContent='Không có phòng '+MA;MA='';route();return}setSync('Mất kết nối, đang thử lại…')}
@@ -360,7 +365,7 @@ function noiMay(text){return new Promise(ok=>{if(!('speechSynthesis' in window))
  const v=speechSynthesis.getVoices().find(v=>v.name===$('#anGiongMay').value);if(v)u.voice=v;u.rate=Number($('#anTocDo').value)||1;
  let xong=false;const het=()=>{if(!xong){xong=true;clearTimeout(t);ok()}};u.onend=het;u.onerror=het;const t=setTimeout(het,Math.max(8000,text.length*180));
  AN.boQua=()=>{speechSynthesis.cancel();het()};speechSynthesis.speak(u)})}
-async function noiEL(text){const r=await fetch('/api/phong/'+MA+'/noi',{method:'POST',headers:{'content-type':'application/json','x-khoa':KHOA},body:JSON.stringify({text})});
+async function noiEL(text){const r=await fetch('/api/phong/'+MA+'/noi',{method:'POST',headers:{'content-type':'application/json','x-khoa':KHOA},body:JSON.stringify({text,voice:$('#anKol').value})});
  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.loi||('Lỗi giọng '+r.status))}
  const n=Number(r.headers.get('x-ky-tu'));if(AN.giong&&n)AN.giong.ky_tu=n;
  const url=URL.createObjectURL(await r.blob());const loa=$('#anLoa').value;
@@ -383,7 +388,14 @@ $('#anHang').onclick=e=>{const i=e.target.dataset.anbo;if(i==null)return;AN.hang
 $('#anNgayGo').onclick=()=>{const t=$('#anNgay').value.trim();if(!t)return;anThem('ngay',t,true);$('#anNgay').value=''};
 $('#anGiongMay').onchange=()=>ls.set('tlv_giongmay',$('#anGiongMay').value);
 $('#anLoa').onfocus=anNapLoa;$('#anLoa').onchange=()=>ls.set('tlv_loa',$('#anLoa').value);
-anNapLoa();anRender();
+function anVeKol(){const G=S.giongs||[];const cu=S.chon_giong||G[0]?.id||'';
+ if(document.activeElement!==$('#anKol'))$('#anKol').innerHTML=G.length?G.map(g=>`<option value="${esc(g.id)}" ${g.id===cu?'selected':''}>${esc(g.ten)}</option>`).join(''):'<option value="">Chưa có giọng KOL</option>';
+ $('#anKolDs').innerHTML=G.map((g,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span style="flex:1;color:var(--ink)"><b>${esc(g.ten)}</b> <code class="note">${esc(g.id)}</code></span><button class="b" type="button" data-kolxoa="${i}" style="min-height:34px;padding:2px 10px">Xoá</button></div>`).join('')}
+$('#anKol').onchange=()=>{S.chon_giong=$('#anKol').value;$('#anGiong').value='el';save()};
+$('#anKolThem').onclick=()=>{const ten=$('#anKolTen').value.trim(),id=$('#anKolId').value.trim();if(!/^[A-Za-z0-9]{10,40}$/.test(id)){AN.loi='Voice ID không đúng (chỉ chữ và số, khoảng 20 ký tự).';anRender();return}
+ S.giongs=(S.giongs||[]).filter(g=>g.id!==id);S.giongs.push({ten:ten||'Giọng',id});S.chon_giong=id;$('#anKolTen').value=$('#anKolId').value='';AN.loi='';save();anVeKol();anRender()};
+$('#anKolDs').onclick=e=>{const i=e.target.dataset.kolxoa;if(i==null)return;const g=S.giongs.splice(+i,1)[0];if(g&&S.chon_giong===g.id)S.chon_giong='';save();anVeKol()};
+anVeKol();anNapLoa();anRender();
 
 /* khởi động: ?p=123456 mở nhắc chữ thẳng */
 const qp=new URLSearchParams(location.search).get('p');
