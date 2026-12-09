@@ -14,7 +14,7 @@ Hai chế độ (nút trên thanh đầu trang):
    - `ANTHROPIC_API_KEY`: khoá tạo ở console.anthropic.com → API Keys.
    - `MAT_KHAU`: mật khẩu chủ để tạo phòng live.
    - Tuỳ chọn: `MODEL` (mặc định `claude-opus-5-5`; `claude-haiku-5-5` rẻ và nhanh hơn), `MODEL_NHANH` (chế độ AI nói, mặc định `claude-haiku-5-5`), `GIOI_HAN_AI` (lượt AI/phòng/ngày, mặc định 1500).
-   - Chế độ 2 với giọng ElevenLabs: `ELEVENLABS_API_KEY` (bí mật), `ELEVEN_VOICE` (Voice ID), tuỳ chọn `ELEVEN_MODEL` (mặc định `eleven_v4_turbo`; `eleven_flash_v2_5` cũng đọc tiếng Việt), `GIOI_HAN_GIONG` (ký tự/phòng/ngày, mặc định 80000 ≈ 80 phút nói). Không gắn thì chế độ 2 dùng giọng có sẵn của trình duyệt.
+   - Chế độ 2 với giọng ElevenLabs: `ELEVENLABS_API_KEY` (bí mật), tuỳ chọn `ELEVEN_VOICE` (Voice ID dự phòng; giọng KOL thêm ngay trong thẻ AI nói), tuỳ chọn `ELEVEN_MODEL` (mặc định `eleven_v4_turbo`; `eleven_flash_v2_5` cũng đọc tiếng Việt), `GIOI_HAN_GIONG` (ký tự/phòng/ngày, mặc định 80000 ≈ 80 phút nói). Không gắn thì chế độ 2 dùng giọng có sẵn của trình duyệt.
 4. Deployments → Retry deployment để nhận biến mới.
 
 ## Dùng
