@@ -72,9 +72,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <p class="warn" id="vLoi"></p></div></div>
 <div id="dk"><header><h1>VIAURA <b>Trợ lý live</b></h1>
 <div class="mode" role="group" aria-label="Chế độ bán"><button id="mChua" type="button">Chưa mở bán</button><button id="mDa" type="button">Đã mở bán</button></div>
+<div class="mode" role="group" aria-label="Cách live"><button id="cNguoi" type="button" title="Người live tự nói, AI gợi ý">1 · Người nói</button><button id="cAi" type="button" title="Người ngồi hình, AI nói thay">2 · AI nói</button></div>
 <span class="sync" id="sync">Đang kết nối…</span><button class="b" id="thoat" type="button" style="min-height:36px;padding:4px 12px">Đổi phòng</button></header>
 <div class="card" id="phongBar" style="margin:14px max(4vw,14px) 0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><span>Mã phòng cho điện thoại: <b id="pMa" style="font-size:24px;letter-spacing:2px"></b></span><span class="note">Khoá điều khiển (giữ kín): <code id="pKhoa"></code></span><span class="note" id="pLuot"></span></div>
-<nav id="nav"><a href="#binh-luan">Bình luận</a><a href="#kich-ban">Kịch bản</a><a href="#khach-chot">Khách chốt</a><a href="#phong-nen">Phông nền</a><a href="#nhac-chu">Nhắc chữ (điện thoại)</a></nav>
+<nav id="nav"><a href="#binh-luan">Bình luận</a><a href="#kich-ban">Kịch bản</a><a href="#khach-chot">Khách chốt</a><a href="#ai-noi" id="navAi">AI nói</a><a href="#phong-nen">Phông nền</a><a href="#nhac-chu">Nhắc chữ (điện thoại)</a></nav>
 <main>
 <section data-v="binh-luan"><h2>Trả lời bình luận</h2>
 <p class="sub">Dán bình luận vào, mỗi dòng một bình luận (vd: <i>Tuấn: thơm lâu không shop</i>). AI gợi ý câu nói ngắn, bấm “Lên nhắc chữ” là điện thoại hiện ngay.</p>
@@ -101,6 +102,23 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <div class="card"><div class="row"><div><label for="kTen">Tên khách</label><input id="kTen"></div><div><label for="kNeed">Cần gì</label><input id="kNeed" placeholder="Hỏi mùi đi làm"></div></div>
 <div class="acts"><button class="b p" id="kAdd" type="button">Thêm khách</button><button class="b" id="kCopy" type="button">Chép danh sách</button><button class="b" id="kClear" type="button">Xoá khách đã nhắn</button><span class="note" id="kNote"></span></div></div>
 <div class="card"><table class="stack"><thead><tr><th>Khách</th><th>Cần gì</th><th>Lúc</th><th>Đã nhắn</th></tr></thead><tbody id="kBody"></tbody></table></div>
+</section>
+<section data-v="ai-noi"><h2>AI nói thay (chế độ 2)</h2>
+<p class="sub">Người live ngồi trước camera, AI chào khách mới, trả lời bình luận và đọc kịch bản lúc vắng. Mở trang này trên chính máy tính đang phát live (OBS hoặc TikTok LIVE Studio), để phần mềm live thu tiếng máy tính. Câu nào dính luật VIAURA (⚠) thì máy tự bỏ, không đọc.</p>
+<div class="card"><div class="acts" style="margin-top:0;align-items:center"><button class="b p" id="anChay" type="button">Bắt đầu cho AI nói</button><button class="b" id="anBoQua" type="button">Bỏ qua câu đang nói</button><span class="note" id="anTrang">Đang tắt</span></div>
+<div class="ans" id="anDang" style="min-height:1.5em"></div><div class="warn" id="anLoi"></div></div>
+<div class="card"><div class="row">
+<div><label for="anGiong">Giọng</label><select id="anGiong"><option value="el">ElevenLabs (giọng đã gắn trên máy chủ)</option><option value="may">Giọng có sẵn của máy (miễn phí)</option></select></div>
+<div><label for="anGiongMay">Giọng máy</label><select id="anGiongMay"></select></div>
+<div><label for="anLoa">Loa phát (giọng ElevenLabs)</label><select id="anLoa"><option value="">Loa mặc định của máy</option></select></div>
+<div style="flex:0 0 150px"><label for="anTocDo">Tốc độ đọc</label><select id="anTocDo"><option value="0.9">Chậm</option><option value="1" selected>Vừa</option><option value="1.1">Nhanh</option></select></div>
+<div style="flex:0 0 150px"><label for="anNghi">Nghỉ giữa câu</label><select id="anNghi"><option value="0.6">0,6 giây</option><option value="1.2" selected>1,2 giây</option><option value="2.5">2,5 giây</option></select></div>
+</div>
+<div class="acts"><label class="blck note"><input type="checkbox" id="anChao" checked> Chào người mới vào</label><label class="blck note"><input type="checkbox" id="anTL" checked> Trả lời bình luận</label><label class="blck note"><input type="checkbox" id="anKB" checked> Đọc kịch bản khi vắng</label></div>
+<p class="note" id="anGiongNote"></p></div>
+<div class="card"><label for="anNgay">Bắt AI nói câu này ngay (chen lên đầu)</label><div class="row"><div style="flex:1 1 300px"><input id="anNgay" maxlength="400" placeholder="Ví dụ: Anh nào cần tư vấn mùi đi làm cứ gõ lên nha"></div><div style="flex:0 0 auto"><button class="b p" id="anNgayGo" type="button">Nói ngay</button></div></div></div>
+<div class="row" style="align-items:start"><div class="card" style="flex:1 1 320px"><label>Hàng chờ</label><div id="anHang" class="note">Trống</div></div>
+<div class="card" style="flex:1 1 320px"><label>Đã nói gần đây</label><div id="anDaNoi" class="note">Chưa nói câu nào</div></div></div>
 </section>
 <section data-v="phong-nen"><h2>Phông nền phòng live</h2>
 <p class="sub">Ảnh dọc 1080×1920 đặt sau lưng người live thật (phông xanh hoặc tách nền trong TikTok LIVE Studio). Ảnh phòng thật lấy từ Pexels (giấy phép miễn phí, dùng bán hàng được), app gắn logo VIAURA và dòng chữ. Không ghi tên mùi.</p>
@@ -131,7 +149,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MUI=['Azuze Storm','Gentleman','Erox','Dark Legend','Royal Legacy','No.13','Wood','Tobaco','Simple'];
-let S={mode:'chua',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
+let S={mode:'chua',cach:'nguoi',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 async function api(path,body,method){const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json',...(KHOA?{'x-khoa':KHOA}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({loi:'Máy chủ trả lỗi '+r.status}));if(!r.ok)throw new Error(d.loi||('Lỗi '+r.status));return d}
 function kiem(t,m){const w=[],x=String(t||'').toLowerCase();
@@ -157,6 +175,7 @@ async function flush(){if(!KHOA)return;if(saving){again=true;return}saving=true;
 async function push(t){P={text:t,at:Date.now()};renderPush();try{await api('phong/'+MA+(t?'/day':'/xong'),{text:t})}catch(e){setSync('Lỗi gửi lên nhắc chữ: '+e.message)}}
 /* render */
 function renderMode(){$('#mChua').classList.toggle('on',S.mode==='chua');$('#mDa').classList.toggle('on',S.mode==='da');
+ $('#cNguoi').classList.toggle('on',S.cach!=='ai');$('#cAi').classList.toggle('on',S.cach==='ai');$('#navAi').style.display=S.cach==='ai'?'':'none';if(S.cach!=='ai'&&typeof AN!=='undefined'&&AN.chay)$('#anChay').click();if(S.cach!=='ai'&&location.hash==='#ai-noi')location.hash='#binh-luan';
  $('#faq').innerHTML=FAQ[S.mode].map((f,i)=>`<button class="b" type="button" data-f="${i}">${esc(f[0])}</button>`).join('')}
 function renderKB(){const L=S.script||[];
  $('#kbList').innerHTML=L.length?L.map((s,i)=>{const w=kiem(s.loi,S.mode);return `<div class="card"><div class="row"><div><label for="kt${i}">Phần ${i+1}</label><input id="kt${i}" data-k="ten" data-i="${i}" value="${esc(s.ten)}"></div><div style="flex:0 0 110px"><label for="kp${i}">Phút</label><input id="kp${i}" type="number" min="1" max="60" data-k="phut" data-i="${i}" value="${esc(s.phut)}"></div></div>
@@ -175,7 +194,7 @@ function renderAll(){renderMode();if(!editing)renderKB();else renderTP();renderK
 function show(v){$('#vao').classList.toggle('on',v==='vao');$('#dk').classList.toggle('on',v==='dk');$('#v-nhac').classList.toggle('on',v==='nhac')}
 function route(){if(!MA)return show('vao');let h=location.hash.slice(1);
  if(!KHOA||h==='nhac-chu')return show('nhac');
- if(!['binh-luan','kich-ban','khach-chot','phong-nen'].includes(h))h='binh-luan';show('dk');
+ if(!['binh-luan','kich-ban','khach-chot','phong-nen','ai-noi'].includes(h)||(h==='ai-noi'&&S.cach!=='ai'&&VER>=0))h='binh-luan';show('dk');
  document.querySelectorAll('section[data-v]').forEach(e=>e.classList.toggle('on',e.dataset.v===h));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h))}
 addEventListener('hashchange',route);
 /* đồng bộ */
@@ -183,8 +202,8 @@ let pollT=null,failN=0;
 async function poll(){clearTimeout(pollT);if(!MA)return;
  try{const d=await api('phong/'+MA);failN=0;
   if(d.ver!==VER){VER=d.ver;const dd=d.day||{};if((dd.at||0)>=(P.at||0))P={text:String(dd.text||''),at:dd.at||0};
-   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',host:'mình',script:[]},d.state||{});if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
-  if(KHOA&&d.luot_ai!=null)$('#pLuot').textContent=`Hôm nay đã dùng ${d.luot_ai} lượt AI`;
+   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',cach:'nguoi',host:'mình',script:[]},d.state||{});if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
+  if(KHOA&&d.luot_ai!=null)$('#pLuot').textContent=`Hôm nay đã dùng ${d.luot_ai} lượt AI`;if(KHOA&&d.giong&&typeof AN!=='undefined'){const cu=AN.giong;AN.giong=d.giong;if(!d.giong.co&&!cu)$('#anGiong').value='may';if(!AN.chay)anRender()}
   if(!KHOA)setSync('Đã kết nối');
  }catch(e){failN++;if(/Không có phòng/.test(e.message)){$('#vLoi').textContent='Không có phòng '+MA;MA='';route();return}setSync('Mất kết nối, đang thử lại…')}
  pollT=setTimeout(poll,document.hidden?6000:(KHOA?3000:1500))}
@@ -199,16 +218,16 @@ $('#thoat').onclick=()=>{MA='';KHOA='';clearTimeout(pollT);history.replaceState(
 /* bình luận tự đến */
 let BL=[],blSau=0,blT=null,blChon=new Set(),blLanCuoi=0;
 const laHoi=t=>/^\s*c\s*$/i.test(t)||/\?|bao nhiêu|giá|mua|ở đâu|thơm|lâu|mùi|nam|nữ|ship|giao|size|ml|chai|đặt|chốt|còn|sao|không|ko\b|k\b|hả|nhỉ|nào|gì/i.test(t);
-function renderBL(){const chiHoi=$('#blChiHoi').checked;const L=BL.filter(x=>!chiHoi||laHoi(x.noi)).slice(-120);
+function renderBL(){const chiHoi=$('#blChiHoi').checked;const L=BL.filter(x=>x.noi!=='__vao__'&&(!chiHoi||laHoi(x.noi))).slice(-120);
  $('#blDs').innerHTML=L.length?L.map(x=>`<label class="blr" style="background:${blChon.has(x.id)?'rgba(224,180,76,.18)':'transparent'}"><input type="checkbox" data-id="${x.id}" ${blChon.has(x.id)?'checked':''}><span><b>${esc(x.ten)}</b>: ${esc(x.noi)}${/^\s*c\s*$/i.test(x.noi)?' <span class="note">· chốt</span>':''}</span></label>`).join(''):'<span class="note">Chưa có bình luận nào.</span>';
  $('#blDs').querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{const id=+c.dataset.id;c.checked?blChon.add(id):blChon.delete(id);renderBL()});
  const box=$('#blDs');box.scrollTop=box.scrollHeight}
 async function pollBL(){clearTimeout(blT);if(!MA||!KHOA)return;
  try{const d=await api('phong/'+MA+'/bl'+(blSau?'?sau='+blSau:''));const ds=d.ds||[];
-  if(ds.length){BL.push(...ds);if(BL.length>400)BL=BL.slice(-400);blSau=ds[ds.length-1].id;blLanCuoi=Math.max(...ds.map(x=>x.luc||0));renderBL()}
+  if(ds.length){if(typeof anNhan==='function')anNhan(ds);BL.push(...ds);if(BL.length>400)BL=BL.slice(-400);blSau=ds[ds.length-1].id;blLanCuoi=Math.max(...ds.map(x=>x.luc||0));renderBL()}
   $('#blTrang').textContent=blLanCuoi&&Date.now()-blLanCuoi<120000?'(đang nhận)':blLanCuoi?'(2 phút nay không có bình luận mới)':'(chưa bật chương trình đọc bình luận)';
  }catch(e){}
- blT=setTimeout(pollBL,document.hidden?8000:2000)}
+ blT=setTimeout(pollBL,document.hidden&&!(typeof AN!=='undefined'&&AN.chay)?8000:2000)}
 $('#blChiHoi').onchange=renderBL;
 $('#blChon').onclick=()=>{const L=BL.filter(x=>blChon.has(x.id));if(!L.length)return;const cu=$('#cmt').value.trim();$('#cmt').value=(cu?cu+'\n':'')+L.map(x=>x.ten.replace(/:/g,' ')+': '+x.noi.replace(/\n/g,' ')).join('\n');blChon.clear();renderBL();$('#cmt').focus()};
 $('#blBo').onclick=()=>{blChon.clear();renderBL()};
@@ -241,6 +260,7 @@ $('#kAdd').onclick=()=>{const t=$('#kTen').value.trim();if(!t)return;K.push({ten
 $('#kBody').onchange=e=>{const i=e.target.dataset.kd;if(i==null)return;K[i].xong=e.target.checked;save();renderK()};
 $('#kCopy').onclick=async()=>{const t=K.filter(k=>!k.xong).map((k,i)=>`${i+1}. ${k.ten} - ${k.can} (${k.luc})`).join('\n');try{await navigator.clipboard.writeText(t||'(trống)');$('#kNote').textContent='Đã chép'}catch(e){$('#kNote').textContent='Máy không cho chép, anh bôi đen bảng để chép'}};
 let clr=0;$('#kClear').onclick=()=>{if(Date.now()-clr>4000){clr=Date.now();$('#kNote').textContent='Bấm lần nữa để xoá khách đã nhắn';return}K=K.filter(k=>!k.xong);save();renderK();$('#kNote').textContent='Đã xoá'};
+$('#cNguoi').onclick=()=>{S.cach='nguoi';save();renderAll()};$('#cAi').onclick=()=>{S.cach='ai';save();renderAll();location.hash='#ai-noi'};
 $('#mChua').onclick=()=>{S.mode='chua';save();renderAll()};$('#mDa').onclick=()=>{S.mode='da';save();renderAll()};
 /* nhắc chữ */
 const go=d=>{const L=S.script||[];if(!L.length)return;cur=Math.min(L.length-1,Math.max(0,cur+d));renderTP();const el=$('#tps'+cur);if(el)$('#tpBox').scrollTop=el.offsetTop-80};
@@ -288,6 +308,78 @@ $('#nenTu').onchange=e=>{const f=e.target.files[0];if(!f)return;if(nenS.anhTu)UR
 ['#nenMo','#nenToi','#nenBien','#nenChu','#nenPhu'].forEach(s=>$(s).addEventListener('input',veXem));
 $('#nenTai').onclick=async()=>{await veXem();const a=document.createElement('a');a.download='VIAURA-phong-nen-live-'+nenS.chon+'.png';a.href=$('#nenCv').toDataURL('image/png');a.click()};
 veLuoi();document.fonts?.ready?.then(veXem);veXem();
+
+/* chế độ 2: AI nói thay người live */
+const AN={chay:false,hang:[],daNoi:[],choBL:[],choVao:[],dangHoiAI:false,lanHoiAI:0,lanChao:0,kbI:0,boQua:null,giong:null,loi:''};
+const anAudio=new Audio();
+const CHAO=[n=>`Chào ${n} vào phòng nha, cứ hỏi mình bất cứ điều gì về nước hoa nam nhé.`,n=>`Mình chào ${n} nha, cảm ơn đã ghé phòng live của VIAURA.`,n=>`${n} ơi chào nha, ở lại chơi với mình một chút nha.`];
+function anRender(){
+ $('#anChay').textContent=AN.chay?'Dừng AI nói':'Bắt đầu cho AI nói';
+ $('#anTrang').textContent=AN.chay?(AN.dangHoiAI?'Đang nghĩ câu trả lời…':'Đang chạy'):'Đang tắt';
+ const ten={ngay:'Nói ngay',tl:'Trả lời',chao:'Chào',kb:'Kịch bản'};
+ $('#anHang').innerHTML=AN.hang.length?AN.hang.map((x,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px"><span class="tag">${ten[x.loai]}</span><span style="flex:1;color:var(--ink)">${esc(x.text)}</span><button class="b" type="button" data-anbo="${i}" style="min-height:34px;padding:2px 10px">Bỏ</button></div>`).join(''):'Trống';
+ $('#anDaNoi').innerHTML=AN.daNoi.length?AN.daNoi.slice(-15).reverse().map(x=>`<div style="margin-bottom:6px"><span class="tag">${esc(x.luc)}</span>${x.bo?`<span class="warn">Bỏ: ${esc(x.bo)}</span> `:''}<span style="color:var(--ink)">${esc(x.text)}</span></div>`).join(''):'Chưa nói câu nào';
+ $('#anLoi').textContent=AN.loi;
+ const g=AN.giong;$('#anGiongNote').textContent=g?(g.co?`ElevenLabs hôm nay đã đọc ${g.ky_tu.toLocaleString('vi-VN')}/${g.gioi_han.toLocaleString('vi-VN')} ký tự (khoảng ${Math.round(g.ky_tu/1000)} phút nói, ước ${Math.round(g.ky_tu/1000*0.04*100)/100} USD theo giá lẻ).`:'Máy chủ chưa gắn khoá ElevenLabs: tạm dùng giọng có sẵn của máy.'):''}
+const gioNay=()=>new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function anGhi(text,bo){AN.daNoi.push({text,bo:bo||'',luc:gioNay()});if(AN.daNoi.length>60)AN.daNoi.shift()}
+function anThem(loai,text,dau){text=String(text||'').trim();if(!text)return;const w=kiem(text,S.mode);if(w.length){anGhi(text,w.join(', '));anRender();return}
+ if(dau)AN.hang.unshift({loai,text});else{const uu={ngay:0,tl:1,chao:2,kb:3};let i=AN.hang.findIndex(x=>uu[x.loai]>uu[loai]);if(i<0)i=AN.hang.length;AN.hang.splice(i,0,{loai,text})}
+ AN.hang=AN.hang.filter((x,i)=>x.loai!=='kb'||i===AN.hang.findIndex(y=>y.loai==='kb'));anRender()}
+/* kịch bản tách thành từng đoạn 1-2 câu */
+function anDoanKB(){const out=[];for(const p of S.script||[]){const cau=String(p.loi||'').replace(/\s+/g,' ').split(/(?<=[.!?…])\s+/).filter(Boolean);let b='';for(const c of cau){if(b&&(b+' '+c).length>230){out.push(b);b=c}else b=b?b+' '+c:c}if(b)out.push(b)}return out}
+/* nhận bình luận mới từ pollBL */
+function anNhan(ds){if(!AN.chay)return;for(const x of ds){if(x.noi==='__vao__'){if(!AN.choVao.includes(x.ten))AN.choVao.push(x.ten)}else AN.choBL.push(x)}
+ if(AN.choVao.length>20)AN.choVao=AN.choVao.slice(-20);
+ if(AN.choBL.length>30){const hoi=AN.choBL.filter(x=>laHoi(x.noi)),khac=AN.choBL.filter(x=>!laHoi(x.noi));AN.choBL=hoi.slice(-30).concat(khac.slice(-Math.max(0,30-hoi.length)))}}
+async function anHoiAI(){if(!AN.chay||AN.dangHoiAI||!$('#anTL').checked||!AN.choBL.length||Date.now()-AN.lanHoiAI<6000)return;
+ if(AN.hang.filter(x=>x.loai==='tl').length>=4)return;
+ const lo=AN.choBL.splice(0,8);AN.dangHoiAI=true;AN.lanHoiAI=Date.now();anRender();
+ try{const j=await api('phong/'+MA+'/ai',{loai:'binh_luan',ai_noi:true,binh_luan:lo.map(x=>x.ten.replace(/:/g,' ')+': '+x.noi.replace(/\n/g,' ')).join('\n')});
+  let them=0;for(const x of (j.tra_loi||[])){if(!x||typeof x!=='object')continue;if(x.tra_loi&&x.loai!=='bo_qua')anThem('tl',x.tra_loi);
+   if(x.khach_chot&&x.ten&&!K.some(k=>k.ten===String(x.ten)&&!k.xong)){K.push({ten:String(x.ten).slice(0,60),can:String(x.can||x.binh_luan||'').slice(0,120),luc:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),xong:false});them++}}
+  if(them){save();renderK()}AN.loi='';
+ }catch(e){AN.loi='AI chưa trả lời được: '+e.message;if(/hết/.test(e.message))$('#anTL').checked=false}
+ AN.dangHoiAI=false;anRender()}
+function anLapChao(){if(!$('#anChao').checked||!AN.choVao.length||Date.now()-AN.lanChao<25000||AN.hang.some(x=>x.loai==='chao'))return;
+ const ten=AN.choVao.splice(0,3);AN.choVao=[];AN.lanChao=Date.now();anThem('chao',CHAO[Math.floor(Math.random()*CHAO.length)](ten.join(', ')))}
+function anLapKB(){if(!$('#anKB').checked||AN.hang.length||AN.dangHoiAI||AN.choBL.length)return;const L=anDoanKB();if(!L.length)return;if(AN.kbI>=L.length)AN.kbI=0;anThem('kb',L[AN.kbI++])}
+/* đọc thành tiếng */
+let anGiongMay=[];
+function anNapGiongMay(){if(!('speechSynthesis' in window))return;const all=speechSynthesis.getVoices();anGiongMay=all.filter(v=>/^vi/i.test(v.lang));const L=anGiongMay.length?anGiongMay:all;const cu=ls.get('tlv_giongmay')||'';
+ $('#anGiongMay').innerHTML=L.length?L.map(v=>`<option value="${esc(v.name)}" ${v.name===cu?'selected':''}>${esc(v.name)}</option>`).join(''):'<option value="">Máy này không có giọng tiếng Việt</option>';
+ if(!anGiongMay.length&&L.length)$('#anGiongMay').insertAdjacentHTML('afterbegin','<option value="" disabled>Chưa có giọng tiếng Việt: nên dùng trình duyệt Edge</option>')}
+if('speechSynthesis' in window){anNapGiongMay();speechSynthesis.onvoiceschanged=anNapGiongMay}
+async function anNapLoa(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default');const cu=ls.get('tlv_loa')||'';
+ $('#anLoa').innerHTML='<option value="">Loa mặc định của máy</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cu?'selected':''}>${esc(d.label||('Loa '+(i+1)))}</option>`).join('')}catch(e){}}
+function noiMay(text){return new Promise(ok=>{if(!('speechSynthesis' in window)){ok();return}const u=new SpeechSynthesisUtterance(text);u.lang='vi-VN';
+ const v=speechSynthesis.getVoices().find(v=>v.name===$('#anGiongMay').value);if(v)u.voice=v;u.rate=Number($('#anTocDo').value)||1;
+ let xong=false;const het=()=>{if(!xong){xong=true;clearTimeout(t);ok()}};u.onend=het;u.onerror=het;const t=setTimeout(het,Math.max(8000,text.length*180));
+ AN.boQua=()=>{speechSynthesis.cancel();het()};speechSynthesis.speak(u)})}
+async function noiEL(text){const r=await fetch('/api/phong/'+MA+'/noi',{method:'POST',headers:{'content-type':'application/json','x-khoa':KHOA},body:JSON.stringify({text})});
+ if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.loi||('Lỗi giọng '+r.status))}
+ const n=Number(r.headers.get('x-ky-tu'));if(AN.giong&&n)AN.giong.ky_tu=n;
+ const url=URL.createObjectURL(await r.blob());const loa=$('#anLoa').value;
+ if(anAudio.setSinkId){try{await anAudio.setSinkId(loa)}catch(e){}}
+ anAudio.src=url;anAudio.playbackRate=Number($('#anTocDo').value)||1;
+ await new Promise(ok=>{let xong=false;const het=()=>{if(!xong){xong=true;ok()}};anAudio.onended=het;anAudio.onerror=het;AN.boQua=()=>{anAudio.pause();het()};anAudio.play().catch(het)});
+ URL.revokeObjectURL(url)}
+const ngu=ms=>new Promise(r=>setTimeout(r,ms));
+async function anVong(){while(AN.chay){anLapChao();anHoiAI();anLapKB();
+  const x=AN.hang.shift();if(!x){anRender();await ngu(500);continue}
+  $('#anDang').textContent='🔊 '+x.text;anRender();
+  try{if($('#anGiong').value==='el'&&AN.giong?.co)await noiEL(x.text);else await noiMay(x.text);anGhi(x.text)}
+  catch(e){AN.loi='Không đọc được bằng ElevenLabs ('+e.message+'), chuyển sang giọng máy.';$('#anGiong').value='may';AN.hang.unshift(x)}
+  AN.boQua=null;$('#anDang').textContent='';anRender();await ngu((Number($('#anNghi').value)||1.2)*1000)}
+ $('#anDang').textContent='';anRender()}
+$('#anChay').onclick=()=>{if(AN.chay){AN.chay=false;AN.boQua?.();anRender();return}
+ if(!MA||!KHOA)return;AN.chay=true;AN.loi='';AN.choBL=[];AN.choVao=[];anAudio.play().catch(()=>{});anRender();anVong()};
+$('#anBoQua').onclick=()=>AN.boQua?.();
+$('#anHang').onclick=e=>{const i=e.target.dataset.anbo;if(i==null)return;AN.hang.splice(+i,1);anRender()};
+$('#anNgayGo').onclick=()=>{const t=$('#anNgay').value.trim();if(!t)return;anThem('ngay',t,true);$('#anNgay').value=''};
+$('#anGiongMay').onchange=()=>ls.set('tlv_giongmay',$('#anGiongMay').value);
+$('#anLoa').onfocus=anNapLoa;$('#anLoa').onchange=()=>ls.set('tlv_loa',$('#anLoa').value);
+anNapLoa();anRender();
 
 /* khởi động: ?p=123456 mở nhắc chữ thẳng */
 const qp=new URLSearchParams(location.search).get('p');
