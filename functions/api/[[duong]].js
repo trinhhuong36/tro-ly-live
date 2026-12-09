@@ -34,11 +34,13 @@ const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10
 const ngauNhien = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const bangNhau = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const cat = (s, n) => String(s ?? '').slice(0, n);
+// Tên kênh TikTok: nhận tên, @tên hoặc link tiktok.com/@tên/live
+const tenKenh = (s) => { s = String(s ?? '').trim(); const m = s.match(/tiktok\.com\/@([\w.]+)/i); return (m ? m[1] : s.replace(/^@/, '')).replace(/[^\w.]/g, '').slice(0, 40); };
 
 function sachState(s) {
   s = s && typeof s === 'object' ? s : {};
   const script = Array.isArray(s.script) ? s.script.slice(0, 20).map(p => ({ ten: cat(p?.ten, 80), phut: Math.max(1, Math.min(60, Number(p?.phut) || 3)), loi: cat(p?.loi, 3000) })) : [];
-  return { mode: s.mode === 'da' ? 'da' : 'chua', cach: s.cach === 'ai' ? 'ai' : 'nguoi', host: cat(s.host || 'mình', 30), script };
+  return { mode: s.mode === 'da' ? 'da' : 'chua', cach: s.cach === 'ai' ? 'ai' : 'nguoi', kenh: tenKenh(s.kenh), host: cat(s.host || 'mình', 30), script };
 }
 function sachKhach(k) {
   return Array.isArray(k) ? k.slice(0, 300).map(x => ({ ten: cat(x?.ten, 60), can: cat(x?.can, 120), luc: cat(x?.luc, 10), xong: !!x?.xong })) : [];
