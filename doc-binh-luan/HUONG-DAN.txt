@@ -13,6 +13,7 @@ Mỗi buổi live:
 3. Mở app trên máy tính, thẻ Bình luận: bình luận tự hiện trong khung "Bình luận tự đến".
    Tích các câu muốn trả lời -> "Đưa câu đã chọn xuống ô dưới" -> "AI gợi ý trả lời".
 4. Tắt: đóng cửa sổ đen (hoặc Ctrl+C).
+Chế độ 2 (AI nói): chương trình gửi thêm tên người mới vào phòng để AI chào; mở thẻ "AI nói" trong app.
 Đổi kênh hoặc phòng: bấm DOI-KENH-HOAC-PHONG.bat.
 
 Lưu ý:

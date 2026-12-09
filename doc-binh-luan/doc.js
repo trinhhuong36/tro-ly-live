@@ -44,7 +44,7 @@ async function layCauHinh() {
   }
   setInterval(gui, 1500);
 
-  let lanThu = 0;
+  let lanThu = 0; const daVao = new Set();
   async function noi() {
     const conn = new TikTokLiveConnection(c.kenh, { enableExtendedGiftInfo: false });
     conn.on(WebcastEvent.CHAT, d => {
@@ -53,6 +53,13 @@ async function layCauHinh() {
       if (!noi) return;
       hang.push({ ten, noi });
       console.log(`  ${ten}: ${noi}`);
+    });
+    // Người mới vào phòng: chỉ lấy tên để app chào (chế độ AI nói). Gộp, mỗi người chỉ một lần.
+    conn.on(WebcastEvent.MEMBER, d => {
+      const ten = d?.user?.nickname || d?.user?.uniqueId || '';
+      if (!ten || daVao.has(ten)) return;
+      daVao.add(ten);
+      hang.push({ ten, noi: '__vao__' });
     });
     conn.on('error', e => console.log(`[${gio()}] Lỗi nhỏ: ${String(e?.message || e?.info || e).slice(0, 120)}`));
     conn.on('disconnected', () => { console.log(`[${gio()}] Mất kết nối, 20 giây nữa nối lại...`); setTimeout(noi, 20000); });
