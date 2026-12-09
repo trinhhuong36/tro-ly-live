@@ -79,6 +79,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 <main>
 <section data-v="binh-luan"><h2>Trả lời bình luận</h2>
 <p class="sub">Dán bình luận vào, mỗi dòng một bình luận (vd: <i>Tuấn: thơm lâu không shop</i>). AI gợi ý câu nói ngắn, bấm “Lên nhắc chữ” là điện thoại hiện ngay.</p>
+<div class="card"><div class="row"><div style="flex:1 1 300px"><label for="kenhTT">Kênh TikTok đang live (dán tên kênh hoặc link live)</label><input id="kenhTT" placeholder="viauraperfume hoặc https://www.tiktok.com/@viauraperfume/live" autocomplete="off"></div><div style="flex:0 0 auto"><button class="b p" id="kenhLuu" type="button">Lưu kênh</button></div></div><p class="note" id="kenhNote">Chương trình đọc bình luận trên máy tính tự đọc kênh này. Ai live (anh, KOC hay KOL) thì gõ kênh của người đó; máy chạy chương trình không cần là máy đang live.</p></div>
 <div class="card" id="blTu"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><label style="margin:0">Bình luận tự đến từ TikTok <span class="note" id="blTrang">(chưa bật chương trình đọc bình luận)</span></label><label class="blck note"><input type="checkbox" id="blChiHoi"> Chỉ hiện câu hỏi và chữ C</label></div>
 <div id="blDs" style="max-height:260px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px"></div>
 <div class="acts"><button class="b" id="blChon" type="button">Đưa câu đã chọn xuống ô dưới</button><button class="b" id="blBo" type="button">Bỏ chọn</button></div>
@@ -149,7 +150,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px;bor
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MUI=['Azuze Storm','Gentleman','Erox','Dark Legend','Royal Legacy','No.13','Wood','Tobaco','Simple'];
-let S={mode:'chua',cach:'nguoi',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
+let S={mode:'chua',cach:'nguoi',kenh:'',host:'mình',script:[]},K=[],P={text:'',at:0},MA='',KHOA='',VER=-1,editing=false;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 async function api(path,body,method){const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json',...(KHOA?{'x-khoa':KHOA}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({loi:'Máy chủ trả lỗi '+r.status}));if(!r.ok)throw new Error(d.loi||('Lỗi '+r.status));return d}
 function kiem(t,m){const w=[],x=String(t||'').toLowerCase();
@@ -174,7 +175,7 @@ async function flush(){if(!KHOA)return;if(saving){again=true;return}saving=true;
  saving=false;if(again){again=false;flush()}}
 async function push(t){P={text:t,at:Date.now()};renderPush();try{await api('phong/'+MA+(t?'/day':'/xong'),{text:t})}catch(e){setSync('Lỗi gửi lên nhắc chữ: '+e.message)}}
 /* render */
-function renderMode(){$('#mChua').classList.toggle('on',S.mode==='chua');$('#mDa').classList.toggle('on',S.mode==='da');
+function renderMode(){if(document.activeElement!==$('#kenhTT'))$('#kenhTT').value=S.kenh||'';$('#mChua').classList.toggle('on',S.mode==='chua');$('#mDa').classList.toggle('on',S.mode==='da');
  $('#cNguoi').classList.toggle('on',S.cach!=='ai');$('#cAi').classList.toggle('on',S.cach==='ai');$('#navAi').style.display=S.cach==='ai'?'':'none';if(S.cach!=='ai'&&typeof AN!=='undefined'&&AN.chay)$('#anChay').click();if(S.cach!=='ai'&&location.hash==='#ai-noi')location.hash='#binh-luan';
  $('#faq').innerHTML=FAQ[S.mode].map((f,i)=>`<button class="b" type="button" data-f="${i}">${esc(f[0])}</button>`).join('')}
 function renderKB(){const L=S.script||[];
@@ -202,7 +203,7 @@ let pollT=null,failN=0;
 async function poll(){clearTimeout(pollT);if(!MA)return;
  try{const d=await api('phong/'+MA);failN=0;
   if(d.ver!==VER){VER=d.ver;const dd=d.day||{};if((dd.at||0)>=(P.at||0))P={text:String(dd.text||''),at:dd.at||0};
-   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',cach:'nguoi',host:'mình',script:[]},d.state||{});if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
+   if(!saving&&!saveT_pending()){S=Object.assign({mode:'chua',cach:'nguoi',kenh:'',host:'mình',script:[]},d.state||{});if(Array.isArray(d.khach))K=d.khach;renderAll()}renderPush()}
   if(KHOA&&d.luot_ai!=null)$('#pLuot').textContent=`Hôm nay đã dùng ${d.luot_ai} lượt AI`;if(KHOA&&d.giong&&typeof AN!=='undefined'){const cu=AN.giong;AN.giong=d.giong;if(!d.giong.co&&!cu)$('#anGiong').value='may';if(!AN.chay)anRender()}
   if(!KHOA)setSync('Đã kết nối');
  }catch(e){failN++;if(/Không có phòng/.test(e.message)){$('#vLoi').textContent='Không có phòng '+MA;MA='';route();return}setSync('Mất kết nối, đang thử lại…')}
@@ -260,6 +261,9 @@ $('#kAdd').onclick=()=>{const t=$('#kTen').value.trim();if(!t)return;K.push({ten
 $('#kBody').onchange=e=>{const i=e.target.dataset.kd;if(i==null)return;K[i].xong=e.target.checked;save();renderK()};
 $('#kCopy').onclick=async()=>{const t=K.filter(k=>!k.xong).map((k,i)=>`${i+1}. ${k.ten} - ${k.can} (${k.luc})`).join('\n');try{await navigator.clipboard.writeText(t||'(trống)');$('#kNote').textContent='Đã chép'}catch(e){$('#kNote').textContent='Máy không cho chép, anh bôi đen bảng để chép'}};
 let clr=0;$('#kClear').onclick=()=>{if(Date.now()-clr>4000){clr=Date.now();$('#kNote').textContent='Bấm lần nữa để xoá khách đã nhắn';return}K=K.filter(k=>!k.xong);save();renderK();$('#kNote').textContent='Đã xoá'};
+const tenKenh=s=>{s=String(s||'').trim();const m=s.match(/tiktok\.com\/@([\w.]+)/i);return (m?m[1]:s.replace(/^@/,'')).replace(/[^\w.]/g,'').slice(0,40)};
+$('#kenhLuu').onclick=()=>{S.kenh=tenKenh($('#kenhTT').value);$('#kenhTT').value=S.kenh;save();$('#kenhNote').textContent=S.kenh?`Đã lưu kênh @${S.kenh}. Chương trình đọc bình luận sẽ chuyển sang kênh này trong khoảng 15 giây.`:'Chưa có kênh.'};
+$('#kenhTT').onkeydown=e=>{if(e.key==='Enter')$('#kenhLuu').click()};
 $('#cNguoi').onclick=()=>{S.cach='nguoi';save();renderAll()};$('#cAi').onclick=()=>{S.cach='ai';save();renderAll();location.hash='#ai-noi'};
 $('#mChua').onclick=()=>{S.mode='chua';save();renderAll()};$('#mDa').onclick=()=>{S.mode='da';save();renderAll()};
 /* nhắc chữ */

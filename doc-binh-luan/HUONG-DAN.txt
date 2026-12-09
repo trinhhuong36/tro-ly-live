@@ -1,24 +1,24 @@
 CHƯƠNG TRÌNH ĐỌC BÌNH LUẬN TIKTOK LIVE -> TRỢ LÝ LIVE VIAURA
 
-Làm gì: đọc bình luận của một buổi live TikTok và đưa vào thẻ "Bình luận" của app
+Làm gì: đọc bình luận (và tên người mới vào) của một buổi live TikTok rồi đưa vào app
 https://tro-ly-live.pages.dev. CHỈ ĐỌC: không đăng nhập TikTok, không gửi tin, không bấm gì.
+
+Máy chạy chương trình KHÔNG cần là máy đang live. Một máy tính bất kỳ có mạng (máy ở nhà/văn phòng)
+đọc được kênh của bất kỳ ai đang live: anh, KOC hay KOL. KOC/KOL không phải cài gì.
 
 Cài một lần (Windows):
 1. Cài Node.js bản LTS: https://nodejs.org
-2. Chép cả thư mục doc-binh-luan về máy (vd D:\VIAURA\doc-binh-luan).
+2. Tải https://tro-ly-live.pages.dev/doc-binh-luan.zip, giải nén (vd D:\VIAURA\doc-binh-luan).
+3. Bấm đúp CHAY-WINDOWS.bat. Lần đầu nó hỏi mã phòng 6 số và khoá bàn điều khiển. Để cửa sổ đen chạy.
 
 Mỗi buổi live:
-1. Bật live trên TikTok trước.
-2. Bấm đúp CHAY-WINDOWS.bat. Lần đầu nó hỏi: tên kênh TikTok (không có @), mã phòng 6 số, khoá bàn điều khiển.
-3. Mở app trên máy tính, thẻ Bình luận: bình luận tự hiện trong khung "Bình luận tự đến".
-   Tích các câu muốn trả lời -> "Đưa câu đã chọn xuống ô dưới" -> "AI gợi ý trả lời".
-4. Tắt: đóng cửa sổ đen (hoặc Ctrl+C).
-Chế độ 2 (AI nói): chương trình gửi thêm tên người mới vào phòng để AI chào; mở thẻ "AI nói" trong app.
-Đổi kênh hoặc phòng: bấm DOI-KENH-HOAC-PHONG.bat.
+1. Mở app, thẻ Bình luận, ô "Kênh TikTok đang live": dán tên kênh hoặc link live của người đang live -> Lưu kênh.
+2. Khoảng 15 giây sau chương trình tự chuyển sang kênh đó. Bình luận hiện ở khung "Bình luận tự đến".
+3. Tắt: đóng cửa sổ đen (hoặc Ctrl+C).
+Đổi phòng: bấm DOI-PHONG.bat.
 
 Lưu ý:
 - Đây là thư viện không chính thức (tiktok-live-connector). TikTok đổi cách làm thì có thể ngừng chạy;
   khi đó vẫn dán bình luận bằng tay như cũ.
 - Thư viện nhờ một dịch vụ trung gian (Euler Stream) để nối vào live; bản miễn phí có giới hạn lượt.
-- Nên thử với tài khoản phụ trước. Dán tay vẫn là cách dự phòng khi live bán thật.
 - File cau-hinh.json chứa khoá phòng: không gửi cho ai.
